@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ghost Tempo Real — Clean Clone</title>
+  <style>
+    :root{ --card:#2563eb; --card2:#1e55d9; --bg:#0b0f17; }
+    *{box-sizing:border-box}
+    body{margin:0;background:#111;color:#fff;font-family:Arial,Helvetica,sans-serif}
+    .wrap{max-width:720px;margin:0 auto;padding:18px}
+    h2{margin:6px 0 14px; font-weight:900}
+    .item{background:linear-gradient(180deg,var(--card),var(--card2));margin:10px 0;padding:18px;border-radius:12px;font-weight:800;letter-spacing:.6px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 20px rgba(0,0,0,.35)}
+    .vals{display:flex;gap:20px;font-family:ui-monospace,Consolas,Menlo,monospace}
+    .thin{opacity:.9}
+    .bar{position:sticky;top:0;background:#0f172a;border-bottom:1px solid rgba(255,255,255,.06);padding:10px 12px;z-index:5}
+    .btn{appearance:none;border:0;border-radius:10px;background:#2563eb;color:#fff;padding:10px 14px;font-weight:900;box-shadow:0 8px 20px rgba(37,99,235,.45);cursor:pointer}
+    .row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 6px}
+    .meta{font-size:12px;color:#a5b4fc}
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="row">
+      <div><b>👻 GHOST</b> • Tempo Real — Auto (No Input)</div>
+      <button class="btn" id="force">Generate Now</button>
+    </div>
+    <div class="meta">Format: <b>TEMPO REAL</b> X.XXx &nbsp; mm:ss &nbsp; Conf%</div>
+  </div>  <div class="wrap">
+    <div id="list"></div>
+  </div>  <script>
+    const list = document.getElementById('list');
+    const forceBtn = document.getElementById('force');
+
+    function pad(n){return String(n).padStart(2,'0')}
+
+    // confidence mapping: higher X → a bit lower conf on average
+    function confFor(x){
+      // base 75–100, but taper after 6x
+      let base = 75 + Math.random()*25; // 75..100
+      if(x>6) base -= Math.min(18,(x-6)*2.5); // reduce for very high odds
+      return Math.max(72, Math.min(100, Math.round(base)));
+    }
+
+    function gen(){
+      // odds: mostly 1.2–8x with occasional higher pop
+      let x = 1 + Math.random()*7; // 1..8
+      if(Math.random()<0.12) x += Math.random()*8;      // some 8–16x
+      if(Math.random()<0.02) x += 10+Math.random()*20; // rare 18–38x
+      const sec = 8 + Math.floor(Math.random()*52); // 0:08 – 0:59
+      const mm  = Math.floor(sec/60), ss=sec%60;
+      const conf = confFor(x);
+
+      const card = document.createElement('div');
+      card.className='item';
+      card.innerHTML = `<span>TEMPO REAL ${x.toFixed(2)}X</span>`+
+                       `<span class="vals"><span>${mm}:${pad(ss)}</span><span>${conf}%</span></span>`;
+      list.prepend(card);
+      while(list.children.length>12) list.lastChild.remove();
+    }
+
+    // autoplay
+    let timer = setInterval(gen, 4000);
+    forceBtn.addEventListener('click', ()=>{ gen(); });
+
+    // seed a few rows at start
+    for(let i=0;i<6;i++) gen();
+  </script></body>
+</html>
